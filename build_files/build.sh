@@ -1,27 +1,63 @@
-#!/bin/bash
+#!/usr/bin/bash
+
+echo "::group:: ===$(basename "$0")==="
 
 set -ouex pipefail
 
-# Copy the contents of system_files/ of the git repo to /
-cp -avf "/ctx/system_files"/. /
+# DX packages from Fedora repos
+# These packages are from Bluefin's 00-dx.sh but are not included in Bazzite's
+# DX mode.
+# shellcheck disable=SC2034
+FEDORA_PACKAGES=(
+	cascadia-code-fonts
+	cockpit-bridge
+	cockpit-machines
+	cockpit-networkmanager
+	cockpit-ostree
+	cockpit-podman
+	cockpit-selinux
+	cockpit-storaged
+	cockpit-system
+	incus
+	incus-agent
+	iotop
+	libvirt-nss
+	lxc
+	nicstat
+	osbuild-selinux
+	p7zip
+	p7zip-plugins
+	podman-compose
+	qemu-device-display-virtio-gpu
+	qemu-device-display-virtio-vga
+	qemu-device-usb-redirect
+	qemu-img
+	qemu-system-x86-core
+	qemu-user-binfmt
+	qemu-user-static
+	trace-cmd
+	udica
+	util-linux-script
+	virt-v2v
+	virt-viewer
+	ydotool
+)
 
-### Install packages
+echo "Installing ${#FEDORA_PACKAGES[@]} DX packages from Fedora repos..."
+dnf5 -y install "${FEDORA_PACKAGES[@]}"
 
-# Packages can be installed from any enabled yum repo on the image.
-# RPMfusion repos are available by default in ublue main images
-# List of rpmfusion packages can be found here:
-# https://mirrors.rpmfusion.org/mirrorlist?path=free/fedora/updates/43/x86_64/repoview/index.html&protocol=https&redirect=1
+# Newer selinux-policy from the DX packages overwrites rpm-ostree's subs_dist fix
+sed -i 's|^/var/home[[:space:]]\+/home$|/home /var/home|' /etc/selinux/targeted/contexts/files/file_contexts.subs_dist
 
-# this installs a package from fedora repos
-dnf5 install -y tmux
-
-# Use a COPR Example:
-#
-# dnf5 -y copr enable ublue-os/staging
-# dnf5 -y install package
-# Disable COPRs so they don't end up enabled on the final image:
-# dnf5 -y copr disable ublue-os/staging
-
-#### Example for enabling a System Unit File
-
+systemctl enable docker.socket
 systemctl enable podman.socket
+systemctl enable libvirt-workaround.service
+
+# Fedora 45+ ships its own repo files in /usr/share/dnf5/repos.d instead of /etc/yum.repos.d
+for repo_file in /etc/yum.repos.d/fedora-cisco-openh264.repo /usr/share/dnf5/repos.d/fedora-cisco-openh264.repo; do
+	if [[ -f "$repo_file" ]]; then
+		sed -i 's@enabled=1@enabled=0@g' "$repo_file"
+	fi
+done
+
+echo "::endgroup::"
