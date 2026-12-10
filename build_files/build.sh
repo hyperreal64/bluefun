@@ -1,8 +1,16 @@
 #!/usr/bin/bash
 
-echo "::group:: ===$(basename "$0")==="
-
 set -ouex pipefail
+
+echo "::group:: Copy Files"
+
+# Speeds up local builds
+dnf config-manager setopt keepcache=1
+
+# Copy Files to Container
+rsync -rvK /ctx/system_files/ /
+
+echo "::group:: ===$(basename "$0")==="
 
 # DX packages from Fedora repos
 # These packages are from Bluefin's 00-dx.sh but are not included in Bazzite's
@@ -51,6 +59,7 @@ sed -i 's|^/var/home[[:space:]]\+/home$|/home /var/home|' /etc/selinux/targeted/
 
 systemctl enable docker.socket
 systemctl enable podman.socket
+systemctl enable incus-workaround.service
 systemctl enable libvirt-workaround.service
 
 # Fedora 45+ ships its own repo files in /usr/share/dnf5/repos.d instead of /etc/yum.repos.d
