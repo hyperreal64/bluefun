@@ -17,6 +17,7 @@ echo "::group:: ===$(basename "$0")==="
 # DX mode.
 # shellcheck disable=SC2034
 FEDORA_PACKAGES=(
+	atop
 	cascadia-code-fonts
 	cockpit-bridge
 	cockpit-machines
@@ -36,6 +37,7 @@ FEDORA_PACKAGES=(
 	p7zip
 	p7zip-plugins
 	podman-compose
+	prometheus-node-exporter
 	qemu-device-display-virtio-gpu
 	qemu-device-display-virtio-vga
 	qemu-device-usb-redirect
@@ -57,8 +59,12 @@ dnf5 -y install "${FEDORA_PACKAGES[@]}"
 # Newer selinux-policy from the DX packages overwrites rpm-ostree's subs_dist fix
 sed -i 's|^/var/home[[:space:]]\+/home$|/home /var/home|' /etc/selinux/targeted/contexts/files/file_contexts.subs_dist
 
+systemctl enable atop.service
+systemctl enable atopacct.service
+systemctl enable atop-rotate.timer
 systemctl enable docker.socket
 systemctl enable podman.socket
+systemctl enable prometheus-node-exporter.service
 systemctl enable incus-workaround.service
 systemctl enable libvirt-workaround.service
 
