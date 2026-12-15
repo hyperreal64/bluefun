@@ -36,6 +36,7 @@ FEDORA_PACKAGES=(
 	osbuild-selinux
 	p7zip
 	p7zip-plugins
+	papirus-icon-theme
 	podman-compose
 	prometheus-node-exporter
 	qemu-device-display-virtio-gpu
@@ -67,6 +68,10 @@ systemctl enable podman.socket
 systemctl enable prometheus-node-exporter.service
 systemctl enable incus-workaround.service
 systemctl enable libvirt-workaround.service
+
+systemctl disable cups.service
+systemctl disable cups.socket
+systemctl disable cups.path
 
 # Fedora 45+ ships its own repo files in /usr/share/dnf5/repos.d instead of /etc/yum.repos.d
 for repo_file in /etc/yum.repos.d/fedora-cisco-openh264.repo /usr/share/dnf5/repos.d/fedora-cisco-openh264.repo; do
