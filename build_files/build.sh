@@ -15,6 +15,8 @@ echo "::group:: ===$(basename "$0")==="
 # shellcheck disable=SC2034
 FEDORA_PACKAGES=(
 	atop
+	incus
+	incus-agent
 	prometheus-node-exporter
 )
 
@@ -30,6 +32,7 @@ systemctl enable atop-rotate.timer
 systemctl enable docker.socket
 systemctl enable podman.socket
 systemctl enable prometheus-node-exporter.service
+systemctl enable incus-workaround.service
 
 systemctl disable cups.service
 systemctl disable cups.socket
