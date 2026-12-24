@@ -12,46 +12,10 @@ rsync -rvK /ctx/system_files/ /
 
 echo "::group:: ===$(basename "$0")==="
 
-# DX packages from Fedora repos
-# These packages are from Bluefin's 00-dx.sh but are not included in Bazzite's
-# DX mode.
 # shellcheck disable=SC2034
 FEDORA_PACKAGES=(
 	atop
-	cascadia-code-fonts
-	cockpit-bridge
-	cockpit-machines
-	cockpit-networkmanager
-	cockpit-ostree
-	cockpit-podman
-	cockpit-selinux
-	cockpit-storaged
-	cockpit-system
-	incus
-	incus-agent
-	iotop
-	libvirt-nss
-	lxc
-	nicstat
-	osbuild-selinux
-	p7zip
-	p7zip-plugins
-	papirus-icon-theme
-	podman-compose
 	prometheus-node-exporter
-	qemu-device-display-virtio-gpu
-	qemu-device-display-virtio-vga
-	qemu-device-usb-redirect
-	qemu-img
-	qemu-system-x86-core
-	qemu-user-binfmt
-	qemu-user-static
-	trace-cmd
-	udica
-	util-linux-script
-	virt-v2v
-	virt-viewer
-	ydotool
 )
 
 echo "Installing ${#FEDORA_PACKAGES[@]} DX packages from Fedora repos..."
@@ -66,8 +30,6 @@ systemctl enable atop-rotate.timer
 systemctl enable docker.socket
 systemctl enable podman.socket
 systemctl enable prometheus-node-exporter.service
-systemctl enable incus-workaround.service
-systemctl enable libvirt-workaround.service
 
 systemctl disable cups.service
 systemctl disable cups.socket
