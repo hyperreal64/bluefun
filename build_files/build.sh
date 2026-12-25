@@ -18,6 +18,7 @@ FEDORA_PACKAGES=(
 	gnome-tweaks
 	incus
 	incus-agent
+	ollama
 	prometheus-node-exporter
 )
 
@@ -31,6 +32,7 @@ systemctl enable atop.service
 systemctl enable atopacct.service
 systemctl enable atop-rotate.timer
 systemctl enable docker.socket
+systemctl enable ollama.service
 systemctl enable podman.socket
 systemctl enable prometheus-node-exporter.service
 systemctl enable incus-workaround.service
@@ -38,9 +40,6 @@ systemctl enable incus-workaround.service
 systemctl disable cups.service
 systemctl disable cups.socket
 systemctl disable cups.path
-
-# Install Ollama with no drama
-curl -fsSL https://ollama.com/install.sh | sh
 
 # Fedora 45+ ships its own repo files in /usr/share/dnf5/repos.d instead of /etc/yum.repos.d
 for repo_file in /etc/yum.repos.d/fedora-cisco-openh264.repo /usr/share/dnf5/repos.d/fedora-cisco-openh264.repo; do
