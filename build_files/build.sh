@@ -18,7 +18,6 @@ FEDORA_PACKAGES=(
 	gnome-tweaks
 	incus
 	incus-agent
-	ollama
 	prometheus-node-exporter
 )
 
@@ -32,7 +31,6 @@ systemctl enable atop.service
 systemctl enable atopacct.service
 systemctl enable atop-rotate.timer
 systemctl enable docker.socket
-systemctl enable ollama.service
 systemctl enable podman.socket
 systemctl enable prometheus-node-exporter.service
 systemctl enable incus-workaround.service
