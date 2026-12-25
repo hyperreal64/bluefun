@@ -15,6 +15,7 @@ echo "::group:: ===$(basename "$0")==="
 # shellcheck disable=SC2034
 FEDORA_PACKAGES=(
 	atop
+	gnome-tweaks
 	incus
 	incus-agent
 	prometheus-node-exporter
@@ -37,6 +38,9 @@ systemctl enable incus-workaround.service
 systemctl disable cups.service
 systemctl disable cups.socket
 systemctl disable cups.path
+
+# Install Ollama with no drama
+curl -fsSL https://ollama.com/install.sh | sh
 
 # Fedora 45+ ships its own repo files in /usr/share/dnf5/repos.d instead of /etc/yum.repos.d
 for repo_file in /etc/yum.repos.d/fedora-cisco-openh264.repo /usr/share/dnf5/repos.d/fedora-cisco-openh264.repo; do
