@@ -1,12 +1,11 @@
-# check=skip=InvalidDefaultArgInFrom
 # Allow build scripts to be referenced without being copied into the final image
+ARG BASE_IMAGE=ghcr.io/ublue-os/bazzite-dx-nvidia-gnome:stable
+
 FROM scratch AS ctx
 COPY build_files /
 COPY system_files /system_files
 
 # Base Image
-ARG BASE_IMAGE=ghcr.io/ublue-os/bazzite-dx-nvidia-gnome:stable
-
 FROM ${BASE_IMAGE}
 
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
