@@ -5,16 +5,16 @@ on:
     branches:
       - main
   schedule:
-    - cron: '05 10 * * *'  # 10:05am UTC everyday
+    - cron: "05 10 * * *" # 10:05am UTC everyday
   push:
     branches:
       - main
     paths-ignore:
-      - '**/README.md'
+      - "**/README.md"
   workflow_dispatch:
 
 env:
-  IMAGE_REGISTRY: "ghcr.io/${{ github.repository_owner }}"  # do not edit
+  IMAGE_REGISTRY: "ghcr.io/${{ github.repository_owner }}" # do not edit
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref || github.run_id }}-${{ inputs.brand_name}}-${{ inputs.stream_name }}
@@ -22,7 +22,15 @@ concurrency:
 
 jobs:
   build_push:
-    name: Build and push image
+    name: Build and push ${{ matrix.image_name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image_name: bluefun
+            base_image: ghcr.io/ublue-os/bazzite-dx-nvidia-gnome:stable
+          - image_name: bluefun-bluefin
+            base_image: ghcr.io/ublue-os/bluefin-dx:stable
     runs-on: ubuntu-26.04
 
     permissions:
@@ -47,11 +55,9 @@ jobs:
           just check
 
       - name: Image Name
-        id: image-name
-        run: |
-          IMAGE_NAME=$(just image_name)
-
-          echo "IMAGE_NAME=${IMAGE_NAME}" >> $GITHUB_ENV
+        env:
+          MATRIX_IMAGE_NAME: ${{ matrix.image_name }}
+        run: echo "IMAGE_NAME=${MATRIX_IMAGE_NAME}" >> "$GITHUB_ENV"
 
       - name: Default Tag
         id: gen-default-tag
@@ -69,10 +75,9 @@ jobs:
       # This actually builds the container image
       - name: Build Image
         id: build-image
-        run: |
-          just build \
-            ${IMAGE_NAME} \
-            ${DEFAULT_TAG}
+        env:
+          BASE_IMAGE: ${{ matrix.base_image }}
+        run: just build "$IMAGE_NAME" "$DEFAULT_TAG" "$BASE_IMAGE"
 
       # This is optional, this provides smaller delta updates
       - name: Rechunk with rpm-ostree
@@ -147,7 +152,7 @@ jobs:
         if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
         with:
           # be careful when upgrading major versions
-          cosign-release: 'v3.1.5'
+          cosign-release: "v3.1.5"
 
       - name: Sign container image
         id: sign-image
@@ -161,4 +166,3 @@ jobs:
           # https://github.com/coreos/rpm-ostree/issues/5509
           # use old bundle format, so we can use newer cosign 3.X.X instead of 2.X.X
           cosign sign -y --new-bundle-format=false --use-signing-config=false --key env://COSIGN_PRIVATE_KEY ${IMAGE_REGISTRY}/${IMAGE_NAME}@${DIGEST}
-
