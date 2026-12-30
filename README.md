@@ -19,11 +19,19 @@ This is a work-in-progress: I'll be adding, removing, breaking, and fixing vario
 ## Rebase from a Bazzite or Bluefin Classic installation
 
 ```bash
+# bluefun (Bazzite)
 sudo rpm-ostree rebase ostree-unverified-registry:ghcr.io/hyperreal64/bluefun:latest
+
+# bluefun-bluefin (Bluefin Classic)
+sudo rpm-ostree rebase ostree-unverified-registry:ghcr.io/hyperreal64/bluefun-bluefin:latest
 ```
 
 Reboot. Then rebase to the signed image.
 
 ```bash
+# bluefun (Bazzite)
 sudo rpm-ostree rebase ostree-image-signed:docker://ghcr.io/hyperreal64/bluefun:latest
+
+# bluefun-bluefin (Bluefin Classic)
+sudo rpm-ostree rebase ostree-image-signed:docker://ghcr.io/hyperreal64/bluefun-bluefin:latest
 ```
