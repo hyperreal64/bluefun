@@ -1,0 +1,11 @@
+label: "Bluefun-Live"
+grub2:
+  default: 0
+  timeout: 4
+  entries:
+    - name: "Launch Bluefun Installer"
+      linux: "/images/pxeboot/vmlinuz quiet rhgb root=live:CDLABEL=Bluefun-Live enforcing=0 rd.live.image"
+      initrd: "/images/pxeboot/initrd.img"
+    - name: "Launch Bluefun Installer (Basic Graphics Mode)"
+      linux: "/images/pxeboot/vmlinuz quiet rhgb root=live:CDLABEL=Bluefun-Live enforcing=0 rd.live.image nomodeset"
+      initrd: "/images/pxeboot/initrd.img"
