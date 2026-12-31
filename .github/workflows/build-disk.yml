@@ -25,7 +25,8 @@ jobs:
   build:
     name: Build ISO
     runs-on: ${{ inputs.platform == 'amd64' && 'ubuntu-26.04' || 'ubuntu-26.04-arm' }}
-    permissions: {}
+    permissions:
+      packages: read
 
     steps:
       - name: Install dependencies
@@ -39,6 +40,15 @@ jobs:
         uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
         with:
           remove-codeql: true
+
+      - name: Authenticate and pull container image
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GHCR_TOKEN" | podman login ghcr.io \
+            --username "${{ github.actor }}" \
+            --password-stdin
+          podman pull ghcr.io/hyperreal64/bluefun:latest
 
       - name: Build ISO
         uses: ublue-os/titanoboa@cb43b4bd9a015fa70dd12a92668fb8d928128416 # main
